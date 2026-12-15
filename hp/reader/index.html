@@ -88,36 +88,27 @@
     try { d = frame.contentDocument; } catch (e) { return; }
     if (!d || d.getElementById('hp-shell-fix')) return;
 
+    /* the skin itself lives in two files of ours, so it stays readable
+       and a new delivery from Max simply gets the same skin again */
+    var base = new URL('../../assets/', location.href);
+    var skin = d.createElement('link');
+    skin.rel = 'stylesheet';
+    skin.href = new URL('reader-skin.css', base).href;
+    d.head.appendChild(skin);
+
     var st = d.createElement('style');
     st.id = 'hp-shell-fix';
     st.textContent =
       'body,.main,.main-wrapper,.hpmeta{box-sizing:border-box}' +
       'body{margin:0}' +
-      '.main,.main-wrapper,.hpmeta{width:100%}' +
-      'html.hp-no-apparatus .text-apparatus{display:none}' +
-      'html.hp-no-apparatus .main-wrapper{justify-content:center}' +
-      /* our own header already says whose edition this is, so the
-         edition's logo is a second title saying the same thing; the
-         bar stays, because the settings gear lives in it */
-      '#logo-title{display:none}' +
-      '#topbar{justify-content:flex-end}';
+      '.main,.main-wrapper,.hpmeta{width:100%}';
     d.head.appendChild(st);
 
-    // the settings panel sets style.display on each section, so the only
-    // reliable question is whether any apparatus section is showing now
-    function syncApparatus() {
-      var any = false, all = d.querySelectorAll('.text-apparatus details');
-      for (var i = 0; i < all.length; i++) {
-        if (d.defaultView.getComputedStyle(all[i]).display !== 'none') { any = true; break; }
-      }
-      d.documentElement.classList.toggle('hp-no-apparatus', !any);
-    }
-    syncApparatus();
-    var pending;
-    d.addEventListener('click', function () {
-      clearTimeout(pending);
-      pending = setTimeout(syncApparatus, 150);
-    }, true);
+    /* The reader skin lays the entry out as one column, so the empty
+       apparatus column that used to need hiding is gone with it. */
+    var behaviour = d.createElement('script');
+    behaviour.src = new URL('reader-skin.js', base).href;
+    d.body.appendChild(behaviour);
   });
 
   // a deep link such as /hp/reader/?about=apparatus opens straight at a section

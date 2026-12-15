@@ -1,0 +1,552 @@
+/* Reader skin — Haṭhapradīpikā digital edition
+   ---------------------------------------------------------------------
+   This file restyles the generated edition in hp/reader/edition/, which is
+   Max Mustermann's build and is overwritten wholesale by every delivery.
+   Nothing here edits his files: the reader shell injects this stylesheet
+   into the iframe, so his markup and his settings.js keep working and a new
+   delivery simply gets the same skin.
+
+   The idea is a page of a printed critical edition. One column of text with
+   wide margins; the verse number and the metre in the margin, where a
+   citation anchor belongs; the Devanagari leading by size alone; everything
+   in roman type on one left edge; and the editorial layers underneath as
+   four identical rows, because they are four of the same kind of thing. */
+
+html.light-mode, html:not(.dark-mode) {
+  --skin-paper:#ffffff;
+  --skin-paper-2:#f5f6f8;
+  --skin-ink:#14181d;
+  --skin-ink-soft:#586471;
+  --skin-rule:#e3e7ec;
+  --skin-blue:#002147;          /* Oxford blue, as on the rest of the site */
+  --skin-link:#1657ac;
+  --skin-mark:rgba(22,87,172,.13);
+  --skin-switch-off:#dfe4ea;
+  --skin-knob:#ffffff;
+  --skin-knob-ring:rgba(20,24,29,.14);
+}
+
+/* His theme switch puts .dark-mode on <html>, so the skin follows it.
+   Not an inversion: darker paper with the same relationships, and a blue
+   light enough to lift off the ground instead of sinking into it. */
+html.dark-mode {
+  --skin-paper:#0f1419;
+  --skin-paper-2:#161c23;
+  --skin-ink:#e6ecf3;
+  --skin-ink-soft:#95a3b2;
+  --skin-rule:#232b35;
+  --skin-blue:#9cc0e8;
+  --skin-link:#9cc0e8;
+  --skin-mark:rgba(156,192,232,.22);
+  --skin-switch-off:#2b343f;
+  --skin-knob:#0f1419;
+  --skin-knob-ring:rgba(230,236,243,.35);
+}
+
+/* His engine measures in vw and percentages under content-box, so padding
+   is added on top of a width that is already the full window: the bar came
+   out 112px wider than the page. Border-box throughout, once. */
+*, *::before, *::after { box-sizing:border-box }
+
+html, body {
+  --skin-font-serif:"Noto Serif",Georgia,"Times New Roman",serif;
+  --skin-font-sans:"Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --skin-measure:62ch;
+  --skin-margin-num:5.5rem;
+}
+
+/* ------------------------------------------------------------- the page */
+
+body {
+  background:var(--skin-paper);
+  color:var(--skin-ink);
+  font-family:var(--skin-font-serif);
+  font-size:17px;
+  overflow-x:hidden;
+}
+
+/* His layout puts the text and the apparatus side by side and keeps the
+   apparatus column even when it is empty, so the text was never centred on
+   the page. One column, centred, with the margin for the verse number. */
+.main-wrapper, .hpmeta {
+  display:block;
+  width:100%;
+  max-width:46rem;
+  margin:0 auto;
+  padding:clamp(1.5rem,4vw,3rem) clamp(20px,5vw,56px) clamp(3.5rem,7vw,5.5rem);
+  padding-left:calc(clamp(20px,5vw,56px) + var(--skin-margin-num));
+  border-bottom:0;
+}
+.main-wrapper + .main-wrapper { padding-top:0 }
+.vers-trans-com, .text-apparatus { width:auto; margin:0; padding:0 }
+/* His verse block floats right so the commentary wraps around it, and the
+   columns are measured in vw. One column means neither: the verse is simply
+   the first thing in the entry. */
+/* His verse block floats right so the commentary wraps around it, and the
+   columns are measured in vw. One column means neither: the verse is simply
+   the first thing in the entry. It is deliberately left unpositioned: his
+   navigation scrolls by offsetTop, which stops being the position on the
+   page as soon as an ancestor is positioned, and every verse number in the
+   contents would then lead to the top of the book. */
+.vers-wrap { position:static; float:none; width:auto; padding:0 }
+
+/* ------------------------------------------------------------ the verse */
+
+/* The number sits in the margin, the one thing off the spine, which is
+   what makes it read as an anchor rather than a label. */
+.vers-title {
+  float:left;
+  width:4rem;
+  margin:.55rem 0 0 calc(-1 * var(--skin-margin-num));
+  padding:0;
+  text-align:right;
+  font-family:var(--skin-font-sans);
+  font-size:.82rem;
+  font-weight:500;
+  letter-spacing:.04em;
+  color:var(--skin-blue);
+  border:0;
+}
+.vers-title .number { font:inherit; color:inherit; padding:0; text-align:right }
+/* His number is dressed in tildes, which a centred heading needs and a
+   margin anchor does not. */
+.vers-title .number::before, .vers-title .number::after { content:none }
+
+/* The metre is a fact about the verse, like its number, so it joins it in
+   the margin instead of interrupting the rows below. */
+.vers-title .metre {
+  margin-top:.4rem;
+  font-weight:400;
+  font-size:.72rem;
+  letter-spacing:.01em;
+  line-height:1.45;
+  color:var(--skin-ink-soft);
+  border:0;
+  padding:0;
+}
+
+.vers-dev {
+  font-size:clamp(1.5rem,3.2vw,1.95rem);
+  line-height:1.95;
+  text-align:left;
+  color:var(--skin-ink);
+  margin:0;
+  padding:0;
+}
+.vers-dev .vers-line { margin:0; padding:0 }
+
+/* The transliteration is verse, not a caption: one line per pāda, on the
+   same left edge as everything else in roman type, a shade lighter than the
+   translation and a touch open, which keeps the diacritics legible. */
+.vers-latin { margin:1.7rem 0 0; padding:0; text-align:left }
+.vers-latin .vers-line {
+  display:block;
+  font-size:1.03rem;
+  line-height:1.9;
+  letter-spacing:.006em;
+  color:#39434e;
+  margin:0;
+  padding:0;
+}
+html.dark-mode .vers-latin .vers-line { color:#b9c4d0 }
+.vers-latin .vers-line + .vers-line { margin-top:.5rem }
+
+.vers-translation {
+  margin:1.7rem 0 0;
+  padding:0;
+  max-width:var(--skin-measure);
+  font-size:1.06rem;
+  line-height:1.72;
+  color:var(--skin-ink);
+}
+
+/* Highlighting the readings is a choice, so it shows only when it is made.
+   A tint under the word, not a block around it. */
+mark { background:none; color:inherit }
+mark.highlight { box-shadow:inset 0 -.4em 0 var(--skin-mark); color:inherit }
+
+/* --------------------------------------------------------- the four rows */
+
+/* All four layers are the same kind of thing — a part of the entry you
+   open — so they get the same row: one hairline, one left edge, one rhythm.
+   The apparatus is told apart by what is inside it, not by a panel round
+   it. The group closes with a rule under whichever row is last today. */
+.vers-trans-com details, .text-apparatus details {
+  margin:0;
+  padding:0;
+  border:0;
+  border-top:1px solid var(--skin-rule);
+  background:none;
+}
+.vers-trans-com details:first-of-type { margin-top:2.4rem }
+.text-apparatus { margin:0; padding:0; background:none; border:0 }
+details.is-last { border-bottom:1px solid var(--skin-rule) }
+
+summary {
+  list-style:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.75rem 0;
+  font-family:var(--skin-font-sans);
+  font-size:.8rem;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--skin-blue);
+  background:none;
+  border:0;
+}
+summary::-webkit-details-marker { display:none }
+summary::before {
+  content:"";
+  width:.42rem;
+  height:.42rem;
+  flex:0 0 auto;
+  border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;
+  transform:rotate(-45deg);
+  transition:transform .18s ease;
+}
+details[open] > summary::before { transform:rotate(45deg) }
+/* His own marker is a large triangle set 30px after the words; the row
+   reads better with one small mark leading it, so his is switched off. */
+summary::after { content:none; display:none }
+summary:hover { color:var(--skin-link) }
+
+.philcomm, .jyotsna, .crit, .testimonia {
+  font-size:.97rem;
+  line-height:1.68;
+  color:var(--skin-ink);
+  padding:0 0 1.35rem;
+  max-width:var(--skin-measure);
+  border:0;
+  background:none;
+}
+.philcomm p, .jyotsna p, .crit p, .testimonia p { margin:0 0 .85rem }
+.philcomm p:last-child, .jyotsna p:last-child,
+.crit p:last-child, .testimonia p:last-child { margin-bottom:0 }
+.jyotsnadev { font-size:1.2rem; line-height:1.9 }
+
+/* In his markup .crit wraps the rows as well as the text, so the measure
+   goes on what is read, not on the wrapper: otherwise the apparatus rules
+   come out shorter than the rest and the four rows stop matching. */
+.text-apparatus .crit { max-width:none; padding:0; margin:0; border:0 }
+.text-apparatus details > *:not(summary) {
+  max-width:var(--skin-measure);
+  padding-bottom:1.35rem;
+}
+
+/* ----------------------------------------------------------- the media */
+
+/* A film or a plate belongs in the argument, not behind a link: it sits
+   under the paragraph that cites it, on the same left edge, and the
+   sentence keeps reading. */
+figure.hp-media { margin:1.3rem 0 1.6rem; padding:0 }
+/* A film is given its box before it loads, so the page under the reader's
+   eye does not jump when the first frame arrives. */
+figure.hp-media video { aspect-ratio:16/9; object-fit:contain }
+figure.hp-media video, figure.hp-media img {
+  display:block;
+  width:100%;
+  max-width:30rem;
+  height:auto;
+  background:#0d1114;
+  border:1px solid var(--skin-rule);
+  border-radius:2px;
+}
+figure.hp-media figcaption {
+  margin-top:.55rem;
+  font-family:var(--skin-font-sans);
+  font-size:.82rem;
+  line-height:1.5;
+  color:var(--skin-ink-soft);
+}
+
+/* ------------------------------------------------------------ the bar */
+
+#topbar {
+  height:auto;
+  min-height:0;
+  padding:.55rem clamp(20px,5vw,56px);
+  background:var(--skin-paper);
+  box-shadow:none;
+  border-bottom:1px solid var(--skin-rule);
+  justify-content:space-between;
+}
+/* Our own page header already says whose edition this is, so the edition's
+   logo would be a second title saying the same thing. */
+#logo-title { display:none }
+.container-settings-icon { display:flex; align-items:center; gap:1rem; transform:none }
+
+.hp-barbtn {
+  appearance:none;
+  background:none;
+  border:0;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  padding:.3rem .1rem;
+  font-family:var(--skin-font-sans);
+  font-size:.8rem;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--skin-blue);
+}
+.hp-barbtn:hover { color:var(--skin-link) }
+.hp-barbtn[aria-expanded="true"] { color:var(--skin-link) }
+.hp-barbtn svg {
+  width:16px; height:16px;
+  fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round;
+}
+/* Both gears are replaced by the two words. His narrow-screen rule brings
+   the second one back with !important, so this answers in kind. */
+#topbar img { display:none !important }
+
+/* --------------------------------------------------------- the panels */
+
+/* Two panels, two questions: where you are in the book, and what is shown.
+   They are built from the same parts as the rows in the entry — one
+   hairline between sections, the same label, the same rhythm — so the
+   settings and the text read as one piece of work. */
+#panel-left, #panel-right {
+  top:0;
+  min-width:0;
+  width:17.5rem;
+  min-height:0;
+  height:100%;
+  overflow-y:auto;
+  padding:3.6rem 1.4rem 2.5rem;
+  background:var(--skin-paper);
+  color:var(--skin-ink);
+  box-shadow:none;
+  font-family:var(--skin-font-sans);
+  font-size:.8rem;
+  line-height:1.5;
+  z-index:30;
+}
+#panel-left { border-right:1px solid var(--skin-rule) }
+#panel-right { border-left:1px solid var(--skin-rule) }
+#panel-mobil { display:none }
+
+/* His sections are centred flex columns, so every label and every row sat
+   in the middle of its own width while the text beside them reads off one
+   left edge. The panels keep the same edge as the page. */
+.setting, .setting-sub { display:block; text-align:left }
+.setting { border-top:1px solid var(--skin-rule); padding:.9rem 0; margin:0 }
+.setting .sub-box, .setting-sub .sub-box { width:100%; margin:0; min-width:0 }
+#panel-left > .setting:first-child,
+#panel-right > .setting:first-child { border-top:0; padding-top:0 }
+.setting > span, .setting-sub > span {
+  display:block;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:var(--skin-blue);
+  margin:0 0 .6rem;
+}
+.setting-sub + .setting-sub { margin-top:1.1rem }
+.sub-box { margin:0; padding:0; border:0; background:none; min-width:0 }
+
+.tooltip {
+  position:relative;
+  margin-left:.35rem;
+  color:var(--skin-ink-soft);
+  font-weight:400;
+  cursor:help;
+}
+.tooltiptext, .tooltiptext2 {
+  display:none;
+  position:absolute;
+  left:0;
+  top:1.5em;
+  z-index:5;
+  width:14rem;
+  background:var(--skin-paper);
+  border:1px solid var(--skin-rule);
+  box-shadow:none;
+  padding:.7rem .8rem;
+  font-weight:400;
+  font-size:.76rem;
+  line-height:1.5;
+  color:var(--skin-ink);
+  visibility:visible;
+  opacity:1;
+}
+.tooltip:hover .tooltiptext, .tooltip:hover .tooltiptext2 { display:block }
+.tooltiptext2 ul { margin:0; padding-left:1rem }
+.tooltiptext2 li + li { margin-top:.5rem }
+
+.sub-box .row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:.32rem 0;
+  border:0;
+}
+.switch { position:relative; display:inline-block; width:26px; height:14px; flex:0 0 auto }
+.switch input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer }
+.slider {
+  position:absolute; inset:0;
+  background:var(--skin-switch-off);
+  border-radius:999px;
+  transition:background .15s ease;
+  pointer-events:none;
+}
+.slider::before {
+  content:"";
+  position:absolute; top:2px; left:2px;
+  width:10px; height:10px;
+  background:var(--skin-knob);
+  border-radius:50%;
+  box-shadow:0 0 0 1px var(--skin-knob-ring);
+  transition:transform .15s ease;
+}
+.switch input:checked + .slider { background:var(--skin-blue) }
+.switch input:checked + .slider::before { transform:translateX(12px) }
+
+/* Mode, Chapter and Theme are the same kind of choice — one of several —
+   so they are the same control: the words, the chosen one underlined. */
+.mode-btn, .chapter-toggle, .theme-btn {
+  appearance:none;
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  padding:.2rem 0;
+  margin:0 1.1rem .2rem 0;
+  font:inherit;
+  color:var(--skin-ink-soft);
+  text-decoration:none;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  display:inline-block;
+  width:auto;
+  min-width:0;
+}
+.mode-btn.active-btn, .chapter-toggle.active, .theme-btn.active-btn {
+  color:var(--skin-blue);
+  background:none;
+  border-bottom-color:var(--skin-blue);
+}
+.mode-btn:hover, .chapter-toggle:hover, .theme-btn:hover { color:var(--skin-link) }
+
+/* His chosen control is white type on a blue tile, which on this paper
+   leaves the chosen chapter invisible; and his fixed 40px tiles leave the
+   underline floating below the words. Both are answered here, where the
+   selector is specific enough to carry. */
+.sub-box .mode-btn, .sub-box .chapter-toggle, .sub-box .theme-btn {
+  width:auto;
+  height:auto;
+  min-width:0;
+  line-height:1.5;
+}
+/* His .active carries !important, so on this paper the chosen chapter and
+   the verse you are reading came out white on white. Answered in kind. */
+.sub-box .mode-btn.active-btn,
+.sub-box .chapter-toggle.active,
+.sub-box .theme-btn.active-btn,
+.verse-table td .vers-link.active { color:var(--skin-blue) !important }
+.sub-box .mode-btn.active-btn,
+.sub-box .chapter-toggle.active,
+.sub-box .theme-btn.active-btn { background:none; box-shadow:none; border-radius:0 }
+.sub-box.center { justify-content:flex-start; gap:0 1.1rem }
+.sub-box.center > * { margin-right:0 }
+
+/* The theme was two icons that each needed their own meaning; the words
+   say it, and they match Mode and Chapter. */
+#theme .sub-box { display:flex; gap:0 1.1rem }
+.theme-btn img { display:none }
+#light-mode-toggle::after { content:"Light" }
+#dark-mode-toggle::after { content:"Dark" }
+
+.verse-table { border-collapse:collapse; border:0; width:100%; table-layout:fixed }
+.verse-table td { padding:0; border:0 }
+.vers-link {
+  display:block;
+  padding:.26rem 0;
+  text-align:center;
+  font-size:.76rem;
+  color:var(--skin-ink-soft);
+  text-decoration:none;
+  background:none;
+}
+.vers-link:hover { color:var(--skin-link) }
+.verse-table td .vers-link.active { font-weight:500; background:none; box-shadow:none }
+.verse-table-wrap { border:0; padding:0; margin:0; background:none }
+
+/* Paging the verse table is a move, not a command: it reads as text. */
+.show-extra-btn, .show-main-btn {
+  appearance:none;
+  background:none;
+  border:0;
+  margin:.5rem 0 0;
+  padding:0;
+  font:inherit;
+  font-size:.76rem;
+  color:var(--skin-link);
+  cursor:pointer;
+  border-bottom:1px solid transparent;
+}
+.show-extra-btn:hover, .show-main-btn:hover { border-bottom-color:currentColor }
+
+a:focus-visible, button:focus-visible, summary:focus-visible,
+.switch input:focus-visible + .slider {
+  outline:2px solid var(--skin-link);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration:.001ms !important;
+    transition-duration:.001ms !important;
+  }
+}
+
+/* ------------------------------------------------------ narrow screens */
+
+@media (max-width:1180px) {
+  .main-wrapper, .hpmeta {
+    max-width:46rem;
+    padding-left:clamp(20px,5vw,56px);
+  }
+  /* No margin left to hold the number, so it goes above the verse. */
+  .vers-title {
+    float:none;
+    width:auto;
+    margin:0;
+    text-align:left;
+    padding-bottom:.5rem;
+    margin-bottom:1.1rem;
+    border-bottom:1px solid var(--skin-rule);
+  }
+  /* his filter sets display on the metre itself, so only the spacing is
+     ours to set here */
+  .vers-title .metre { margin:.15rem 0 0 }
+
+  /* Each panel comes in from its own edge. Nothing here but the slide:
+     visibility cannot be interpolated, and mixing it into a transition is
+     what makes a panel jump instead of move. */
+  #panel-left, #panel-right {
+    width:min(21rem,90vw);
+    padding-top:4rem;
+  }
+}
+
+/* ------------------------------------------------- opening and closing
+
+   His gear opens both panels at once through a pair of keyframes. Here each
+   panel answers its own button, so each is parked off its own edge and
+   slides back with a plain transform: that is the one property a browser
+   can animate smoothly, and it keeps the text from moving at all. */
+
+#panel-left, #panel-right {
+  display:block;
+  transition:transform .3s cubic-bezier(.22,.68,.3,1);
+  animation:none !important;
+}
+#panel-left { transform:translateX(-100%); pointer-events:none }
+#panel-right { transform:translateX(100%); pointer-events:none }
+html.hp-nav-open #panel-left { transform:none; pointer-events:auto }
+html.hp-settings-open #panel-right { transform:none; pointer-events:auto }
