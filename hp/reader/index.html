@@ -25,7 +25,12 @@
     </nav>
   </div>
 </header>
-<iframe class="reader-frame" src="edition/" title="Haṭhapradīpikā — interactive digital edition"></iframe>
+<!-- hidden until our stylesheet is in: the reader is never shown in the
+     edition's own layout, not even for one frame. Revealed by the script
+     below, which also reveals it if the stylesheet fails, so a reader is
+     never left looking at nothing. -->
+<iframe class="reader-frame" src="edition/" style="visibility:hidden"
+        title="Haṭhapradīpikā — interactive digital edition"></iframe>
 
 <!-- the editorial matter opens over the reader, so a reader's place is kept -->
 <div class="em-overlay" id="emOverlay" hidden>
@@ -83,17 +88,29 @@
 
      If Max fixes any of this upstream these rules simply agree with him. */
   var frame = document.querySelector('.reader-frame');
-  frame.addEventListener('load', function () {
-    var d;
-    try { d = frame.contentDocument; } catch (e) { return; }
-    if (!d || d.getElementById('hp-shell-fix')) return;
 
-    /* the skin itself lives in two files of ours, so it stays readable
-       and a new delivery from Max simply gets the same skin again */
-    var base = new URL('../../assets/', location.href);
+  /* The edition is a five megabyte document, so waiting for the frame's
+     load event showed Max's own layout for a second or two before our
+     stylesheet arrived. The sheet goes in while his document is still
+     being parsed instead: a stylesheet in the head holds the first paint,
+     so the reader never sees the page twice. */
+  var skinBase = new URL('../../assets/', location.href);
+
+  function reveal() { frame.style.visibility = 'visible'; }
+  /* if anything at all goes wrong, the reader still gets the edition */
+  setTimeout(reveal, 5000);
+
+  function dress() {
+    var d;
+    try { d = frame.contentDocument; } catch (e) { return false; }
+    if (!d || !d.head || d.URL === 'about:blank') return false;
+    if (d.getElementById('hp-shell-fix')) return true;
+
     var skin = d.createElement('link');
     skin.rel = 'stylesheet';
-    skin.href = new URL('reader-skin.css', base).href;
+    skin.href = new URL('reader-skin.css', skinBase).href;
+    skin.addEventListener('load', reveal);
+    skin.addEventListener('error', reveal);
     d.head.appendChild(skin);
 
     var st = d.createElement('style');
@@ -104,12 +121,27 @@
       '.main,.main-wrapper,.hpmeta{width:100%}';
     d.head.appendChild(st);
 
-    /* The reader skin lays the entry out as one column, so the empty
-       apparatus column that used to need hiding is gone with it. */
-    var behaviour = d.createElement('script');
-    behaviour.src = new URL('reader-skin.js', base).href;
-    d.body.appendChild(behaviour);
-  });
+    /* the behaviour needs the whole document, so it waits for the parse
+       to finish, and for no longer than that */
+    function run() {
+      if (d.getElementById('hp-shell-behaviour')) return;
+      var sc = d.createElement('script');
+      sc.id = 'hp-shell-behaviour';
+      sc.src = new URL('reader-skin.js', skinBase).href;
+      (d.body || d.documentElement).appendChild(sc);
+    }
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', run);
+    else run();
+    return true;
+  }
+
+  if (!dress()) {
+    var tries = 0;
+    var poll = setInterval(function () {
+      if (dress() || ++tries > 1200) clearInterval(poll);
+    }, 10);
+  }
+  frame.addEventListener('load', dress);
 
   // a deep link such as /hp/reader/?about=apparatus opens straight at a section
   var m = location.search.match(/[?&]about=([\w-]+)/);

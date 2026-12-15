@@ -198,6 +198,182 @@
     });
   }
 
+  /* ------------------------------------------- naming a verse -------- */
+
+  /* A reader who finds a verse should be able to send someone to it, so
+     the verse being read is written into the address as 1.30. The reader
+     sits in a frame, so the address that matters is the page's own. */
+
+  function pretty(id) {
+    var m = /^hp(x?\d+)_(\d+)(?:_(\d+))?$/i.exec(id);
+    if (!m) return id;
+    function plain(n) { return n.replace(/^0+(?=\d)/, ''); }
+    return plain(m[1]).toLowerCase() + '.' + plain(m[2]) +
+           (m[3] ? '.' + plain(m[3]) : '');
+  }
+
+  var byRef = {};
+  Array.prototype.forEach.call(doc.querySelectorAll('.vers-title[id]'),
+    function (t) { byRef[pretty(t.id)] = t.id; byRef[t.id] = t.id; });
+
+  var top = window;
+  try { top = window.parent && window.parent.location ? window.parent : window; }
+  catch (e) { top = window; }
+
+  function writeAddress(id) {
+    var ref = '#' + pretty(id);
+    try {
+      if (top.location.hash !== ref) {
+        top.history.replaceState(null, '', top.location.pathname + top.location.search + ref);
+      }
+    } catch (e) { /* a frame from elsewhere: leave the address alone */ }
+  }
+
+  function goTo(id, smooth) {
+    var el = doc.getElementById(id);
+    if (!el) return false;
+    (doc.defaultView).scrollTo({
+      top: el.offsetTop - 75,
+      behavior: smooth ? 'smooth' : 'auto'
+    });
+    writeAddress(id);
+    return true;
+  }
+
+  /* opening the page on a verse someone sent */
+  (function () {
+    var ref;
+    try { ref = decodeURIComponent((top.location.hash || '').slice(1)); } catch (e) { ref = ''; }
+    if (!ref || !byRef[ref]) return;
+    var el = doc.getElementById(byRef[ref]);
+    if (!el) return;
+
+    /* The films and plates above the verse load as the page is read, and
+       each one pushes everything below it down, so a single jump lands in
+       the wrong place. The verse is held at the top of the window until it
+       stops moving, and then let go. */
+    var view = doc.defaultView, steady = 0, tries = 0;
+    /* the browser also restores the place this page was last left at, and
+       it does so after our jump, which would undo it; the address names
+       the verse, so that is the better memory of the two */
+    try { view.history.scrollRestoration = 'manual'; } catch (e) {}
+    var hold = setInterval(function () {
+      var off = el.getBoundingClientRect().top - 75;
+      if (Math.abs(off) < 4) { steady++; } else { steady = 0; view.scrollBy(0, off); }
+      if (steady > 8 || ++tries > 60) clearInterval(hold);
+    }, 150);
+  })();
+
+  /* his verse and chapter links scroll but say nothing in the address */
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.vers-link');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) === '#' && doc.getElementById(href.slice(1))) {
+      writeAddress(href.slice(1));
+    }
+  }, true);
+
+  /* ---------------------------------------------- finding a word ----- */
+
+  /* His Search section is a heading and a note saying to use the browser's
+     own find, which cannot see a commentary that is closed. This is a real
+     one: it reads the verse, the transliteration and the translation, and
+     ignores the diacritics, so hathayogavidya finds haṭhayogavidyā. */
+
+  (function () {
+    var host = doc.getElementById('search');
+    if (!host) return;
+
+    var box = doc.createElement('div');
+    box.className = 'hp-search';
+
+    var field = doc.createElement('input');
+    field.type = 'search';
+    field.className = 'hp-search-field';
+    field.setAttribute('placeholder', 'a word, or a verse number');
+    field.setAttribute('aria-label', 'Search the edition');
+
+    var list = doc.createElement('div');
+    list.className = 'hp-search-results';
+
+    box.appendChild(field);
+    box.appendChild(list);
+    host.appendChild(box);
+
+    function fold(t) {
+      return t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                         : t.toLowerCase();
+    }
+
+    var index = null;
+    function build() {
+      index = [];
+      Array.prototype.forEach.call(doc.querySelectorAll('.main-wrapper'), function (entry) {
+        var title = entry.querySelector('.vers-title[id]');
+        if (!title) return;
+        var trans = entry.querySelector('.vers-translation');
+        var latin = entry.querySelector('.vers-latin');
+        var text = (latin ? latin.textContent : '') + ' ' + (trans ? trans.textContent : '');
+        index.push({
+          id: title.id,
+          ref: pretty(title.id),
+          line: (trans ? trans.textContent : text).replace(/\s+/g, ' ').trim(),
+          hay: fold(text) + ' ' + pretty(title.id)
+        });
+      });
+    }
+
+    function show(items, note) {
+      list.textContent = '';
+      if (note) {
+        var p = doc.createElement('p');
+        p.className = 'hp-search-note';
+        p.textContent = note;
+        list.appendChild(p);
+        return;
+      }
+      items.forEach(function (it) {
+        var a = doc.createElement('a');
+        a.className = 'hp-search-hit';
+        a.href = '#' + it.id;
+        var n = doc.createElement('span');
+        n.className = 'hp-search-ref';
+        n.textContent = it.ref;
+        var t = doc.createElement('span');
+        t.className = 'hp-search-line';
+        t.textContent = it.line.slice(0, 90);
+        a.appendChild(n);
+        a.appendChild(t);
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          goTo(it.id, true);
+        });
+        list.appendChild(a);
+      });
+    }
+
+    var pending;
+    function run() {
+      var q = fold(field.value.trim());
+      if (q.length < 2) { list.textContent = ''; return; }
+      if (!index) build();
+      var hits = [];
+      for (var i = 0; i < index.length && hits.length < 30; i++) {
+        if (index[i].hay.indexOf(q) !== -1) hits.push(index[i]);
+      }
+      show(hits, hits.length ? null : 'Nothing with those letters.');
+    }
+
+    field.addEventListener('input', function () {
+      clearTimeout(pending);
+      pending = setTimeout(run, 160);
+    });
+    field.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { field.value = ''; list.textContent = ''; }
+    });
+  })();
+
   /* --------------------------------------------- where am I ---------- */
 
   /* The verse grid should say what is being read, not what was last
@@ -235,6 +411,7 @@
       if (current && links[current]) links[current].classList.remove('active');
       links[best].classList.add('active');
       current = best;
+      writeAddress(best);
     }
 
     function schedule() {
