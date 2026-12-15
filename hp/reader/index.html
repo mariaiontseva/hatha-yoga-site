@@ -95,7 +95,12 @@
       'body{margin:0}' +
       '.main,.main-wrapper,.hpmeta{width:100%}' +
       'html.hp-no-apparatus .text-apparatus{display:none}' +
-      'html.hp-no-apparatus .main-wrapper{justify-content:center}';
+      'html.hp-no-apparatus .main-wrapper{justify-content:center}' +
+      /* our own header already says whose edition this is, so the
+         edition's logo is a second title saying the same thing; the
+         bar stays, because the settings gear lives in it */
+      '#logo-title{display:none}' +
+      '#topbar{justify-content:flex-end}';
     d.head.appendChild(st);
 
     // the settings panel sets style.display on each section, so the only
