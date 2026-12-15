@@ -21,10 +21,14 @@
       <a href="../../hp/events/">Events</a>
       <a href="../../hp/reader/" aria-current="page">Digital Edition</a>
       <a href="../../hp/printed-edition/">Printed Edition</a>
-      <a href="../../hp/reader/editorial/" id="emOpen" class="em-open">Editorial Matters</a>
     </nav>
   </div>
 </header>
+
+<!-- The editorial matter belongs to the edition, not to the site, so it is
+     not a sixth item in the main navigation. It opens from the reader's own
+     bar, beside Contents; this anchor keeps the address and the overlay. -->
+<a href="../../hp/reader/editorial/" id="emOpen" class="em-open" hidden>Editorial Matters</a>
 <!-- hidden until our stylesheet is in: the reader is never shown in the
      edition's own layout, not even for one frame. Revealed by the script
      below, which also reveals it if the stylesheet fails, so a reader is

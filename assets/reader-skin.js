@@ -155,7 +155,28 @@
       'M4.5 7.8l2.25 1.3M17.25 14.9l2.25 1.3M4.5 16.2l2.25-1.3M17.25 9.1l2.25-1.3',
       'hp-settings-open');
 
-    bar.insertBefore(navBtn, bar.firstChild);
+    /* Contents and the editorial matter are both about the edition, so they
+       sit together at this level, and the site's own navigation is left to
+       say what the site holds. */
+    var left = doc.createElement('div');
+    left.className = 'hp-barleft';
+    left.appendChild(navBtn);
+    bar.insertBefore(left, bar.firstChild);
+
+    var em;
+    try { em = window.parent && window.parent.document.getElementById('emOpen'); }
+    catch (e) { em = null; }
+    if (em) {
+      var emBtn = button('Editorial Matters',
+        'M5.5 4h9l4 4v12h-13zM14.5 4v4h4M8.5 12h7M8.5 16h7', '');
+      emBtn.removeAttribute('aria-expanded');
+      emBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        em.click();
+      });
+      left.appendChild(emBtn);
+    }
+
     var home = doc.querySelector('.container-settings-icon') || bar;
     home.appendChild(setBtn);
 

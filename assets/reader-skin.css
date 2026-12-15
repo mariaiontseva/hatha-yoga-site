@@ -283,6 +283,8 @@ figure.hp-media figcaption {
 #logo-title { display:none }
 .container-settings-icon { display:flex; align-items:center; gap:1rem; transform:none }
 
+.hp-barleft { display:flex; align-items:center; gap:1.4rem }
+
 .hp-barbtn {
   appearance:none;
   background:none;
