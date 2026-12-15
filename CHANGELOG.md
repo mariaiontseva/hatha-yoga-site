@@ -1,5 +1,15 @@
 ## 2026-12-15
 
+- **The reader was 40px wider than the window and never centred.**
+  body, .main, .main-wrapper and .hpmeta are 100vw with margin and
+  padding on top under content-box, so the document overflowed and sat
+  28px to the right; and the layout always keeps a second column for the
+  apparatus even when every apparatus section is off, so the text was
+  centred on the leftovers rather than on the page. Four declarations and
+  a small sync, injected from our own shell rather than written into
+  default.css, which Max regenerates. The gear's close icon was missing
+  too and is drawn now.
+
 - **The reader's five illustrations were all dead links, and now work.**
   They are served from resources/ under the exact names the generated
   index.html asks for, so Max's next delivery cannot break them: his file

@@ -69,6 +69,52 @@
     }
   });
 
+  /* The edition's own stylesheet has three measuring faults that make the
+     reader look broken on a wide screen. They are corrected from here rather
+     than in default.css, which Max regenerates with every delivery:
+
+       body, .main, .main-wrapper and .hpmeta are 100vw wide with margins and
+       padding on top of that, under content-box, so the document came out
+       40px wider than the window and everything sat 28px to the right of it;
+
+       the layout always keeps a second column for the apparatus, even when
+       every apparatus section is switched off, so the text was never centred
+       on the page, only on what the empty column left over.
+
+     If Max fixes any of this upstream these rules simply agree with him. */
+  var frame = document.querySelector('.reader-frame');
+  frame.addEventListener('load', function () {
+    var d;
+    try { d = frame.contentDocument; } catch (e) { return; }
+    if (!d || d.getElementById('hp-shell-fix')) return;
+
+    var st = d.createElement('style');
+    st.id = 'hp-shell-fix';
+    st.textContent =
+      'body,.main,.main-wrapper,.hpmeta{box-sizing:border-box}' +
+      'body{margin:0}' +
+      '.main,.main-wrapper,.hpmeta{width:100%}' +
+      'html.hp-no-apparatus .text-apparatus{display:none}' +
+      'html.hp-no-apparatus .main-wrapper{justify-content:center}';
+    d.head.appendChild(st);
+
+    // the settings panel sets style.display on each section, so the only
+    // reliable question is whether any apparatus section is showing now
+    function syncApparatus() {
+      var any = false, all = d.querySelectorAll('.text-apparatus details');
+      for (var i = 0; i < all.length; i++) {
+        if (d.defaultView.getComputedStyle(all[i]).display !== 'none') { any = true; break; }
+      }
+      d.documentElement.classList.toggle('hp-no-apparatus', !any);
+    }
+    syncApparatus();
+    var pending;
+    d.addEventListener('click', function () {
+      clearTimeout(pending);
+      pending = setTimeout(syncApparatus, 150);
+    }, true);
+  });
+
   // a deep link such as /hp/reader/?about=apparatus opens straight at a section
   var m = location.search.match(/[?&]about=([\w-]+)/);
   if (m) show(m[1]);
