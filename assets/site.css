@@ -602,7 +602,7 @@ a.btn:hover{background:var(--oxblue-hover);color:#fff}
 
 /* ---- a bibliographical reference, hanging indent ---- */
 .citation{padding-left:1.6em;text-indent:-1.6em;font-size:.95rem;
-  color:var(--ink-soft);margin:1.1em 0 0}
+  color:var(--ink-soft);margin:1.1em 0 1.5em}
 
 .inst-list{list-style:none;margin:.6em 0 2em;padding:0;
   display:grid;gap:.45em 2.2rem;
