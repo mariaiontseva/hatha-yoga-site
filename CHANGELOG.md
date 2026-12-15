@@ -1,5 +1,18 @@
 ## 2026-12-15
 
+- **Editorial Matters opens over the reader, and the reader fits a phone.**
+  Nils Liersch's points 2 and 3. His snippet turned out to be aimed at our
+  own files after all: the reader's shell at hp/reader/index.html is ours,
+  and Max's generator only rewrites what is inside hp/reader/edition/, so
+  there was nothing to wait for. Parts 1, 2, 3 and 5 give the link, the
+  overlay and its script; part 4 is the phone fix. Parts 6 and 7 do belong
+  to Max's generated CSS and still wait for his files.
+- The phone fix measured: at 390x660 the header was 144px and is now 76px,
+  which gives the reader 584px of the 660 instead of around half, and
+  100dvh stops iOS Safari cutting the bottom off. His CSS was merged
+  rather than pasted: his `body.reader-page` rule would have dropped our
+  flex column.
+
 - **Printed Edition: 2027, with its citation.** Nils Liersch, 10 December: the
   book has slipped, so "by the end of 2026" becomes "in 2027", and the page now
   carries the full reference as he sent it (Birch, Demoto, Hanneder, Liersch and

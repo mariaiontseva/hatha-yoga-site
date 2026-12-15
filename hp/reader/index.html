@@ -21,9 +21,58 @@
       <a href="../../hp/events/">Events</a>
       <a href="../../hp/reader/" aria-current="page">Digital Edition</a>
       <a href="../../hp/printed-edition/">Printed Edition</a>
+      <a href="../../hp/reader/editorial/" id="emOpen" class="em-open">Editorial Matters</a>
     </nav>
   </div>
 </header>
 <iframe class="reader-frame" src="edition/" title="Haṭhapradīpikā — interactive digital edition"></iframe>
+
+<!-- the editorial matter opens over the reader, so a reader's place is kept -->
+<div class="em-overlay" id="emOverlay" hidden>
+  <iframe id="emFrame" title="Editorial matters" loading="lazy"></iframe>
+</div>
+
+<script>
+/* Nils Liersch's integration, parts 1, 2 and 5 of his snippet of 10 Dec 2026.
+   Messages are accepted only from this origin, and a verse is only followed
+   when it looks like one. */
+(function () {
+  var open = document.getElementById('emOpen'),
+      ov = document.getElementById('emOverlay'),
+      fr = document.getElementById('emFrame'),
+      reader = document.querySelector('.reader-frame');
+
+  function show(section) {
+    var url = open.getAttribute('href') + (section ? '#' + section : '');
+    if (!fr.src || section) fr.src = url;
+    ov.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function hide() {
+    ov.hidden = true;
+    document.body.style.overflow = '';
+    open.focus();
+  }
+
+  open.addEventListener('click', function (e) { e.preventDefault(); show(); });
+  ov.addEventListener('click', function (e) { if (e.target === ov) hide(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !ov.hidden) hide();
+  });
+
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.type === 'hp-editorial-close') hide();
+    if (e.data.type === 'hp-goto' && /^hp[x\d]*_\d+/.test(e.data.verse)) {
+      hide();
+      reader.contentWindow.location.hash = e.data.verse;
+    }
+  });
+
+  // a deep link such as /hp/reader/?about=apparatus opens straight at a section
+  var m = location.search.match(/[?&]about=([\w-]+)/);
+  if (m) show(m[1]);
+})();
+</script>
 </body>
 </html>
