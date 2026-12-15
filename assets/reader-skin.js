@@ -193,6 +193,10 @@
       set(btn, cls, open);
       /* On a narrow screen there is room for one panel, not two. */
       if (open && narrow()) set(other, other.dataset.panel, false);
+      /* the search listens for this, to take the cursor */
+      if (open && cls === 'hp-nav-open') {
+        try { root.dispatchEvent(new CustomEvent('hp-nav-opened')); } catch (e) {}
+      }
     }
     navBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -316,15 +320,61 @@
     field.setAttribute('aria-label', 'Search the edition');
 
     var list = doc.createElement('div');
+    var count = doc.createElement('p');
+    count.className = 'hp-search-count';
     list.className = 'hp-search-results';
 
     box.appendChild(field);
+    box.appendChild(count);
     box.appendChild(list);
     host.appendChild(box);
 
     function fold(t) {
       return t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
                          : t.toLowerCase();
+    }
+
+    /* Folding changes the length of the text: Ā becomes a, and one letter can
+       become two. To put the mark back on the letters a reader actually sees,
+       fold a character at a time and keep, for every folded position, where it
+       came from. */
+    function foldMap(t) {
+      var out = '', map = [], i, j, f;
+      for (i = 0; i < t.length; i++) {
+        f = fold(t.charAt(i));
+        for (j = 0; j < f.length; j++) { out += f.charAt(j); map.push(i); }
+      }
+      map.push(t.length);
+      return { folded: out, map: map };
+    }
+
+    /* The found word should be in what is shown, so the line starts near it
+       rather than always at its beginning. */
+    var SHOWN = 96;
+    function writeLine(target, line, q) {
+      var fm = foldMap(line), at = q ? fm.folded.indexOf(q) : -1, from = 0, back;
+      /* the line is cut to two in the panel, so a word much past the start
+         would be marked where nobody sees it */
+      if (at > 26) {
+        back = Math.max(0, fm.map[at] - 18);
+        while (back > 0 && line.charAt(back) !== ' ') back--;
+        from = back;
+      }
+      var text = (from > 0 ? '\u2026' : '') + line.slice(from, from + SHOWN);
+      target.textContent = '';
+      if (!q) { target.textContent = text; return; }
+      var tm = foldMap(text), foldPos = 0, origPos = 0, idx, s0, e0, m;
+      while ((idx = tm.folded.indexOf(q, foldPos)) !== -1) {
+        s0 = tm.map[idx]; e0 = tm.map[idx + q.length];
+        if (s0 > origPos) target.appendChild(doc.createTextNode(text.slice(origPos, s0)));
+        m = doc.createElement('mark');
+        m.className = 'hp-hit';
+        m.textContent = text.slice(s0, e0);
+        target.appendChild(m);
+        origPos = e0;
+        foldPos = idx + q.length;
+      }
+      target.appendChild(doc.createTextNode(text.slice(origPos)));
     }
 
     var index = null;
@@ -340,12 +390,13 @@
           id: title.id,
           ref: pretty(title.id),
           line: (trans ? trans.textContent : text).replace(/\s+/g, ' ').trim(),
+          lat: latin ? latin.textContent.replace(/\s+/g, ' ').trim() : '',
           hay: fold(text) + ' ' + pretty(title.id)
         });
       });
     }
 
-    function show(items, note) {
+    function show(items, note, q) {
       list.textContent = '';
       if (note) {
         var p = doc.createElement('p');
@@ -363,7 +414,12 @@
         n.textContent = it.ref;
         var t = doc.createElement('span');
         t.className = 'hp-search-line';
-        t.textContent = it.line.slice(0, 90);
+        /* a word can be in the verse and not in the translation of it, so
+           show whichever line the reader's word is actually in */
+        var line = it.line;
+        if (q && it.lat && foldMap(it.line).folded.indexOf(q) === -1 &&
+            foldMap(it.lat).folded.indexOf(q) !== -1) line = it.lat;
+        writeLine(t, line, q);
         a.appendChild(n);
         a.appendChild(t);
         a.addEventListener('click', function (e) {
@@ -374,24 +430,90 @@
       });
     }
 
-    var pending;
+    var pending, SHOW = 40;
     function run() {
       var q = fold(field.value.trim());
-      if (q.length < 2) { list.textContent = ''; return; }
+      if (q.length < 2) { list.textContent = ''; count.textContent = ''; return; }
       if (!index) build();
-      var hits = [];
-      for (var i = 0; i < index.length && hits.length < 30; i++) {
-        if (index[i].hay.indexOf(q) !== -1) hits.push(index[i]);
+      var hits = [], found = 0;
+      for (var i = 0; i < index.length; i++) {
+        if (index[i].hay.indexOf(q) !== -1) {
+          found++;
+          if (hits.length < SHOW) hits.push(index[i]);
+        }
       }
-      show(hits, hits.length ? null : 'Nothing with those letters.');
+      count.textContent = found
+        ? found + (found === 1 ? ' verse' : ' verses') + (found > SHOW ? ', first ' + SHOW : '')
+        : '';
+      show(hits, hits.length ? null : 'Nothing with those letters.', q);
     }
 
     field.addEventListener('input', function () {
       clearTimeout(pending);
       pending = setTimeout(run, 160);
     });
+
+    /* down the list and into the book without letting go of the keyboard */
+    var on = -1;
+    function mark(i) {
+      var hits = list.querySelectorAll('.hp-search-hit');
+      if (!hits.length) return;
+      if (i < 0) i = hits.length - 1;
+      if (i >= hits.length) i = 0;
+      Array.prototype.forEach.call(hits, function (h) { h.classList.remove('is-on'); });
+      hits[i].classList.add('is-on');
+      hits[i].scrollIntoView({ block: 'nearest' });
+      on = i;
+    }
     field.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { field.value = ''; list.textContent = ''; }
+      if (e.key === 'Escape') {
+        /* the first Escape clears what was typed, and only a second one
+           closes the panel */
+        if (field.value) {
+          e.stopPropagation();
+          field.value = ''; list.textContent = ''; count.textContent = ''; on = -1;
+        }
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!list.querySelector('.hp-search-hit')) return;
+        e.preventDefault();
+        mark(on + (e.key === 'ArrowDown' ? 1 : -1));
+        return;
+      }
+      if (e.key === 'Enter') {
+        var hits = list.querySelectorAll('.hp-search-hit');
+        if (!hits.length) return;
+        e.preventDefault();
+        (hits[on >= 0 ? on : 0]).click();
+      }
+    });
+    list.addEventListener('mousemove', function (e) {
+      var a = e.target.closest && e.target.closest('.hp-search-hit');
+      if (!a) return;
+      var hits = list.querySelectorAll('.hp-search-hit');
+      mark(Array.prototype.indexOf.call(hits, a));
+    });
+
+    /* opening Contents puts the cursor in the field, so a reader can type
+       straight away; not on a phone, where it would throw up the keyboard
+       over the chapter list */
+    root.addEventListener('hp-nav-opened', function () {
+      if (doc.defaultView.innerWidth > 1180) field.focus();
+    });
+
+    /* and the usual way of asking for a search opens it */
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+      e.preventDefault();
+      if (!root.classList.contains('hp-nav-open')) {
+        var btn = doc.querySelector('.hp-barbtn');
+        if (btn) btn.click();
+      }
+      field.focus();
+      field.select();
     });
   })();
 

@@ -507,6 +507,17 @@ figure.hp-media figcaption {
 }
 .hp-search-field::-webkit-search-cancel-button { filter:grayscale(1); opacity:.5 }
 
+.hp-search-count {
+  margin:.45rem 0 0;
+  font-size:.72rem;
+  letter-spacing:.02em;
+  color:var(--skin-ink-soft);
+}
+.hp-search-count:empty { display:none }
+
+.hp-search-hit.is-on { background:rgba(22,87,172,.07) }
+html.dark-mode .hp-search-hit.is-on { background:rgba(156,192,232,.1) }
+
 .hp-search-results { margin-top:.2rem; max-height:16rem; overflow-y:auto }
 .hp-search-note { margin:.6rem 0 0; font-size:.76rem; color:var(--skin-ink-soft) }
 .hp-search-hit {
@@ -525,6 +536,17 @@ figure.hp-media figcaption {
   color:var(--skin-blue);
 }
 .hp-search-hit:hover .hp-search-ref { color:var(--skin-link) }
+/* his own mark rule paints every mark with the apparatus colour, so the
+   found word says so itself */
+.hp-search-line mark.hp-hit {
+  background:rgba(255,205,70,.45) !important;
+  color:inherit !important;
+  padding:0 .05em;
+  border-radius:2px;
+  box-shadow:none;
+}
+html.dark-mode .hp-search-line mark.hp-hit { background:rgba(222,168,45,.32) !important }
+
 .hp-search-line {
   display:block;
   margin-top:.12rem;
