@@ -1,0 +1,40 @@
+ADISHILA FONT LICENSE
+
+Copyright (c) Krishna Prasad. All rights reserved.
+Official source: https://adishila.com/font-license
+
+This license applies to all Adishila fonts (Adishila, Adishila San,
+Adishila Letterpress, Adishila San Letterpress, Adishila Samskrta,
+Adishila Dev, Adishila Vedic and all their weights and styles).
+
+1. Free use
+   Anyone may download and use the Adishila fonts free of charge for
+   personal and commercial work.
+
+2. Embedding allowed
+   The fonts may be embedded in books, PDFs, printed matter, websites,
+   and mobile or desktop apps. Products made with or containing the fonts
+   may be sold.
+
+3. No sale of the fonts
+   The font files themselves may not be sold, rented or sublicensed, alone
+   or in a bundle, and no fee may be charged for them.
+
+4. No alteration
+   The fonts may not be modified, renamed, or used to make derivative
+   fonts. Only these technical changes are allowed: converting the format
+   (for example TTF to WOFF2) and removing unused characters (subsetting)
+   when embedding, provided the font name and copyright notice remain in
+   the file.
+
+5. Redistribution
+   The unmodified font files may be passed on only together with this
+   license.
+
+6. No warranty
+   The fonts are provided "as is", without warranty of any kind. The
+   author is not liable for any damage arising from their use.
+
+7. Ownership
+   All rights not expressly granted here remain with the author,
+   Krishna Prasad. Using the fonts means accepting this license.

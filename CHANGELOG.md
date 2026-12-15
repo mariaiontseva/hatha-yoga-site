@@ -1,5 +1,15 @@
 ## 2026-12-15
 
+- **The edition's two typefaces were missing, and now are not.**
+  default.css has asked for fonts/Adishila.ttf and fonts/Mukta-Regular.ttf
+  since the move, but there was no fonts folder at all: two 404s on every
+  load, and the verses were set in whatever the browser had to hand.
+  Adishila (the Devanagari of the verses) comes from the author's own
+  site, Mukta (the body text) from the Google Fonts repository under the
+  OFL. Both licences sit beside them: Adishila's requires the file to be
+  passed on together with its licence, and permits embedding in a website
+  but no sale. The font files themselves are unmodified.
+
 - **Editorial Matters opens over the reader, and the reader fits a phone.**
   Nils Liersch's points 2 and 3. His snippet turned out to be aimed at our
   own files after all: the reader's shell at hp/reader/index.html is ours,
