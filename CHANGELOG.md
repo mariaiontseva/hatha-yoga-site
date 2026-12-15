@@ -1,5 +1,15 @@
 ## 2026-12-15
 
+- **The reader's five illustrations were all dead links, and now work.**
+  The notes to 1.25, 2.34, 3.17 and 3.24 link to resources/: three films
+  and two photographs of matsyendrāsana. There was no resources folder on
+  the site at all, so every one of them 404'd. The photographs are now
+  there; the three films are on the project's own YouTube channel,
+  unlisted, and the links point at them.
+  Those three links were edited into a generated file by hand, so the
+  next build from Max will undo them: resources/README.txt carries the
+  addresses for his generator.
+
 - **The edition's two typefaces were missing, and now are not.**
   default.css has asked for fonts/Adishila.ttf and fonts/Mukta-Regular.ttf
   since the move, but there was no fonts folder at all: two 404s on every
