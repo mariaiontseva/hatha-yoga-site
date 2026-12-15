@@ -50,7 +50,11 @@ html.dark-mode {
 
 html, body {
   --skin-font-serif:"Noto Serif",Georgia,"Times New Roman",serif;
-  --skin-font-sans:"Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  /* Roboto is named but never loaded here, so a weight of 500 fell back to
+     a plain face and the rows read as text rather than as something you
+     open. The system face has the weights it claims. */
+  --skin-font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+                   "Helvetica Neue",Arial,sans-serif;
   --skin-measure:62ch;
   --skin-margin-num:5.5rem;
 }
@@ -188,11 +192,11 @@ summary {
   display:flex;
   align-items:center;
   gap:.5rem;
-  padding:.75rem 0;
+  padding:.8rem 0;
   font-family:var(--skin-font-sans);
-  font-size:.8rem;
-  font-weight:500;
-  letter-spacing:.02em;
+  font-size:.86rem;
+  font-weight:600;
+  letter-spacing:.005em;
   color:var(--skin-blue);
   background:none;
   border:0;
@@ -200,11 +204,11 @@ summary {
 summary::-webkit-details-marker { display:none }
 summary::before {
   content:"";
-  width:.42rem;
-  height:.42rem;
+  width:.46rem;
+  height:.46rem;
   flex:0 0 auto;
-  border-right:1.5px solid currentColor;
-  border-bottom:1.5px solid currentColor;
+  border-right:2px solid currentColor;
+  border-bottom:2px solid currentColor;
   transform:rotate(-45deg);
   transition:transform .18s ease;
 }
