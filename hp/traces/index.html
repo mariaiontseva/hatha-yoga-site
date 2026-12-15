@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Traces — Haṭhapradīpikā Online</title>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/hp.css">
+<style>
+  /* the page itself fills what the header leaves */
+  body.traces-page { margin:0; display:flex; flex-direction:column; min-height:100vh; min-height:100dvh }
+  .traces-frame { flex:1 1 auto; width:100%; border:0; display:block }
+
+  .gate { flex:1 1 auto; display:flex; align-items:flex-start; justify-content:center;
+          padding:clamp(3rem,10vh,7rem) 20px }
+  .gate-card { width:100%; max-width:28rem }
+  .gate h1 { margin:0 0 .6rem; font-size:1.5rem; line-height:1.25; color:#002147 }
+  .gate p { margin:0 0 1.6rem; font-size:.93rem; line-height:1.65; color:#586471 }
+  .gate label { display:block; margin-bottom:.4rem; font-size:.78rem; font-weight:600;
+                letter-spacing:.02em; color:#002147 }
+  .gate input { width:100%; padding:.6rem .7rem; font-size:1rem; font-family:inherit;
+                color:#14181d; background:#fff; border:1px solid #c9d1da; border-radius:3px }
+  .gate input:focus { outline:2px solid #1657ac; outline-offset:1px; border-color:#1657ac }
+  .gate button { margin-top:.9rem; padding:.58rem 1.3rem; font-size:.9rem; font-weight:600;
+                 font-family:inherit; color:#fff; background:#002147; border:0; border-radius:3px;
+                 cursor:pointer }
+  .gate button:hover { background:#01336e }
+  .gate button[disabled] { opacity:.55; cursor:default }
+  .gate-note { margin-top:1.6rem; padding-top:1.1rem; border-top:1px solid #e3e7ec;
+               font-size:.82rem; line-height:1.6; color:#586471 }
+  .gate-wrong { margin-top:.8rem; font-size:.85rem; color:#9b2226 }
+  .gate-wrong:empty { display:none }
+</style>
+</head>
+<body class="traces-page site-hp">
+<header class="site-header">
+  <div class="site-topbar"><div class="site-topbar-inner">
+    <a class="site-over" href="../../">Light on Haṭha Yoga</a>
+  </div></div>
+  <div class="site-header-inner">
+    <a class="site-title" href="../../hp/">Haṭhapradīpikā Online</a>
+    <nav class="site-nav">
+      <a href="../../hp/">Home</a>
+      <a href="../../hp/team/">Team</a>
+      <a href="../../hp/events/">Events</a>
+      <a href="../../hp/reader/">Digital Edition</a>
+      <a href="../../hp/printed-edition/">Printed Edition</a>
+    </nav>
+  </div>
+</header>
+
+<div class="gate" id="gate">
+  <form class="gate-card" id="gateForm">
+    <h1>Traces of the Haṭhapradīpikā</h1>
+    <p>How the text changed from one recension to the next, verse by verse and word by word.
+       Nils Jacob Liersch's visualisation, built from the edition files.</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" name="pw" autocomplete="current-password" autofocus>
+    <button type="submit" id="go">Open</button>
+    <p class="gate-wrong" id="wrong"></p>
+    <p class="gate-note">A draft, made from the semi-final edition files of 26 November 2026.
+       It is not for circulation before the printed edition appears.</p>
+  </form>
+</div>
+
+<script>
+/* The site is static and its repository is public, so a password checked in
+   script would guard nothing: the page would still be there to read. The
+   page is encrypted instead, with the password as the key, and what sits on
+   the server is noise until someone types it. */
+(function () {
+  'use strict';
+  var gate = document.getElementById('gate'),
+      form = document.getElementById('gateForm'),
+      pw = document.getElementById('pw'),
+      go = document.getElementById('go'),
+      wrong = document.getElementById('wrong'),
+      KEEP = 'hp-traces-pw';
+
+  function bytes(b64) {
+    var raw = atob(b64), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  var locked = null;
+  function fetchLocked() {
+    if (!locked) locked = fetch('traces.enc', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('fetch ' + r.status);
+      return r.json();
+    });
+    return locked;
+  }
+
+  async function unlock(pass) {
+    var f = await fetchLocked();
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass),
+                                             'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: bytes(f.salt), iterations: f.rounds, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(f.iv) },
+                                            key, bytes(f.data));
+    return new TextDecoder().decode(plain);
+  }
+
+  /* his page carries its own breadcrumb, which would say twice what the
+     header above it already says */
+  var TRIM = '<style>.crumb{display:none!important}</style>';
+
+  function show(html) {
+    var frame = document.createElement('iframe');
+    frame.className = 'traces-frame';
+    frame.title = 'Traces of the Haṭhapradīpikā';
+    frame.src = URL.createObjectURL(
+      new Blob([html.replace('</head>', TRIM + '</head>')], { type: 'text/html' }));
+    gate.replaceWith(frame);
+  }
+
+  async function tryPass(pass, quiet) {
+    try {
+      var html = await unlock(pass);
+      try { sessionStorage.setItem(KEEP, pass); } catch (e) {}
+      show(html);
+      return true;
+    } catch (e) {
+      if (!quiet) wrong.textContent = 'That password does not open it.';
+      try { sessionStorage.removeItem(KEEP); } catch (e2) {}
+      return false;
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    wrong.textContent = '';
+    if (!pw.value) return;
+    go.disabled = true;
+    go.textContent = 'Opening';
+    tryPass(pw.value, false).then(function (ok) {
+      if (!ok) { go.disabled = false; go.textContent = 'Open'; pw.select(); }
+    });
+  });
+
+  /* having opened it once, a reader is not asked again in the same session */
+  var kept;
+  try { kept = sessionStorage.getItem(KEEP); } catch (e) { kept = null; }
+  if (kept) tryPass(kept, true);
+})();
+</script>
+</body>
+</html>
