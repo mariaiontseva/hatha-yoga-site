@@ -27,6 +27,7 @@ NAVS = {
         ("Events",          "hp/events/"),
         ("Digital Edition", "hp/reader/"),
         ("Printed Edition", "hp/printed-edition/"),
+        ("Traces",          "hp/traces/"),
     ],
 }
 
