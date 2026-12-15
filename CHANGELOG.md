@@ -1,3 +1,21 @@
+## 2026-12-15
+
+- **Printed Edition: 2027, with its citation.** Nils Liersch, 10 December: the
+  book has slipped, so "by the end of 2026" becomes "in 2027", and the page now
+  carries the full reference as he sent it (Birch, Demoto, Hanneder, Liersch and
+  Mallinson, Collection Indologie, Haṭha Yoga Series, IFP/EFEO, forthcoming
+  2027).
+- **The start page warns that the old address is going.** He switches
+  hathapradipika.online off on 23 February 2027, so a short notice at the top of
+  /hp/ names the date and points at this site.
+- **Editorial Matters is published** at /hp/reader/editorial/, the self-contained
+  page he sent: the editorial matter of the printed edition, with the
+  manuscripts collated and how to read the apparatus. It is reached for now from
+  the Printed Edition page. The link inside the reader, the overlay and the
+  iPhone fix wait for Max's edition files, because his generator rewrites the
+  reader's own menu.
+- Both overrides live in build/build_hp.py, so a rebuild keeps them.
+
 ## 2026-09-16 (later)
 
 - **The site fits a phone again.** Two pages scrolled sideways.

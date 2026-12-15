@@ -36,6 +36,16 @@ def build():
             html = teams.restructure(html, "hp")
         else:
             html = gallery.wrap(html)
+        if out_slug == "":
+            # Nils Liersch, 10 Dec 2026: he switches hathapradipika.online off
+            # on 23 February 2027, so the start page has to say so beforehand.
+            html = (
+                '<div class="sitenote"><p><strong>The old address is '
+                "changing.</strong> hathapradipika.online will stop working on "
+                "23 February 2027. This site is the edition's permanent home: "
+                'please use <a href="https://yoga.ames.ox.ac.uk/hp/">'
+                "yoga.ames.ox.ac.uk/hp/</a> and update any links or "
+                "bookmarks.</p></div>") + html
         if out_slug == "imprint":
             # PI, 16 Sep 2026: Nils Liersch asked for his details to come off
             # the site. The mirror's page is a German Impressum made out to him
@@ -71,13 +81,25 @@ def build():
                 "https://yoga.ames.ox.ac.uk/hp/imprint/</a></p>",
                 html, count=1, flags=re.S)
         if out_slug == "printed-edition":
-            # PI, 6 Aug 2026: launch plan superseded — replace the paragraph
+            # PI, 6 Aug 2026: launch plan superseded — replace the paragraph.
+            # Nils Liersch, 10 Dec 2026: the book slipped to 2027, and the
+            # citation below is his wording, to be quoted as he sent it.
             html = re.sub(
                 r"We plan to launch the printed edition.*?later this year\.",
                 "A book version of the edition of the text, together with "
                 "four extensive introductory chapters, has been accepted for "
                 "publication by the EFEO in Pondicherry and should be "
-                "available by the end of 2026.",
+                "available in 2027.</p>"
+                '<p class="citation">Jason Birch, Mitsuyo Demoto, '
+                "J\u00fcrgen Hanneder, Nils Jacob Liersch and James Mallinson, "
+                "<em>The Ha\u1e6dhaprad\u012bpik\u0101 of Sv\u0101tm\u0101r\u0101ma: "
+                "A Critical Edition and Annotated Translation</em>. "
+                "Collection Indologie, Ha\u1e6dha Yoga Series. "
+                "Pondicherry: IFP/EFEO, forthcoming 2027.</p>"
+                "<p>The editorial matter of that edition is online: "
+                '<a href="{{ROOT}}hp/reader/editorial/">Editorial Matters</a>. '
+                "It covers how the text was established, which manuscripts "
+                "were collated and how to read the apparatus.",
                 html, flags=re.S)
         all_used |= used
         root = "../" if out_slug == "" else "../../"
