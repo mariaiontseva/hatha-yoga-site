@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- settings.js swaps the gear for this when the panel opens, and the file was
+     never in the build, so the icon came up broken. Same 500x500 box and same
+     fill as settings.svg, so the two sit identically in the header. -->
+<svg width="100%" height="100%" viewBox="0 0 500 500" version="1.1"
+     xmlns="http://www.w3.org/2000/svg" xml:space="preserve"
+     style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <path d="M250,213.431L372.284,91.147C377.339,86.092 385.534,86.092 390.589,91.147L408.853,109.411C413.908,114.466 413.908,122.661 408.853,127.716L286.569,250L408.853,372.284C413.908,377.339 413.908,385.534 408.853,390.589L390.589,408.853C385.534,413.908 377.339,413.908 372.284,408.853L250,286.569L127.716,408.853C122.661,413.908 114.466,413.908 109.411,408.853L91.147,390.589C86.092,385.534 86.092,377.339 91.147,372.284L213.431,250L91.147,127.716C86.092,122.661 86.092,114.466 91.147,109.411L109.411,91.147C114.466,86.092 122.661,86.092 127.716,91.147L250,213.431Z"
+          style="fill:rgb(50,50,50);"/>
+</svg>
