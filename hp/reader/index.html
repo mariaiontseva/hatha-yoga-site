@@ -89,6 +89,40 @@
     var bar = d.getElementById('topbar');
     if (!bar) return false;
 
+    /* Below 900px his bar belongs to the logo alone: the words would wrap
+       onto a second line and sit over it. That is also where his own
+       settings move into the panel behind the small gear, so the way into
+       the editorial matter goes with them, as a row in his own type. */
+    var st = d.createElement('style');
+    st.textContent =
+      '@media screen and (max-width:900px){#hp-em-link{display:none}}' +
+      '@media screen and (min-width:901px){#hp-em-setting{display:none}}';
+    d.head.appendChild(st);
+
+    var panel = d.getElementById('panel-mobil');
+    if (panel) {
+      var row = d.createElement('div');
+      row.className = 'setting';
+      row.id = 'hp-em-setting';
+      var label = d.createElement('span');
+      label.textContent = 'Editorial matters';
+      var box = d.createElement('div');
+      box.className = 'sub-box fixed-width center';
+      var btn = d.createElement('button');
+      btn.className = 'mode-btn inactive-btn';
+      btn.textContent = 'Open';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var gear = d.getElementById('settingsIconMobil');
+        if (gear) gear.click();          /* put his panel away behind it */
+        open.click();
+      });
+      box.appendChild(btn);
+      row.appendChild(label);
+      row.appendChild(box);
+      panel.appendChild(row);
+    }
+
     var a = d.createElement('a');
     a.id = 'hp-em-link';
     a.href = '#';
