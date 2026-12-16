@@ -93,7 +93,10 @@
     a.id = 'hp-em-link';
     a.href = '#';
     a.textContent = 'Editorial Matters';
-    a.style.cssText = 'margin-left:auto;margin-right:1.2rem;font:inherit;' +
+    /* his settings icon is pulled 20px to the left of where it sits in the
+       flow, so the gap has to carry those 20px as well or the words end up
+       against the gear */
+    a.style.cssText = 'margin-left:auto;margin-right:calc(1.4rem + 20px);font:inherit;' +
                       'font-size:.86em;color:inherit;text-decoration:none;cursor:pointer';
     a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open.click(); });
 
