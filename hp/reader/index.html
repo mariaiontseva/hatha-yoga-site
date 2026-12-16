@@ -27,14 +27,10 @@
 </header>
 
 <!-- The editorial matter belongs to the edition, not to the site, so it is
-     not a sixth item in the main navigation. It opens from the reader's own
-     bar, beside Contents; this anchor keeps the address and the overlay. -->
+     not a sixth item in the main navigation. It opens from the edition's own
+     bar; this anchor keeps the address and the overlay. -->
 <a href="../../hp/reader/editorial/" id="emOpen" class="em-open" hidden>Editorial Matters</a>
-<!-- hidden until our stylesheet is in: the reader is never shown in the
-     edition's own layout, not even for one frame. Revealed by the script
-     below, which also reveals it if the stylesheet fails, so a reader is
-     never left looking at nothing. -->
-<iframe class="reader-frame" src="edition/" style="visibility:hidden"
+<iframe class="reader-frame" src="edition/"
         title="Haṭhapradīpikā — interactive digital edition"></iframe>
 
 <!-- the editorial matter opens over the reader, so a reader's place is kept -->
@@ -79,74 +75,41 @@
     }
   });
 
-  /* The edition's own stylesheet has three measuring faults that make the
-     reader look broken on a wide screen. They are corrected from here rather
-     than in default.css, which Max regenerates with every delivery:
-
-       body, .main, .main-wrapper and .hpmeta are 100vw wide with margins and
-       padding on top of that, under content-box, so the document came out
-       40px wider than the window and everything sat 28px to the right of it;
-
-       the layout always keeps a second column for the apparatus, even when
-       every apparatus section is switched off, so the text was never centred
-       on the page, only on what the empty column left over.
-
-     If Max fixes any of this upstream these rules simply agree with him. */
+  /* Nothing of ours touches how the edition looks. The one thing added
+     inside it is the way into the editorial matter, which has no place of
+     its own in Max's bar; it is a link in his own type, and it opens the
+     overlay above. */
   var frame = document.querySelector('.reader-frame');
 
-  /* The edition is a five megabyte document, so waiting for the frame's
-     load event showed Max's own layout for a second or two before our
-     stylesheet arrived. The sheet goes in while his document is still
-     being parsed instead: a stylesheet in the head holds the first paint,
-     so the reader never sees the page twice. */
-  var skinBase = new URL('../../assets/', location.href);
-
-  function reveal() { frame.style.visibility = 'visible'; }
-  /* if anything at all goes wrong, the reader still gets the edition */
-  setTimeout(reveal, 5000);
-
-  function dress() {
+  function addEditorialLink() {
     var d;
     try { d = frame.contentDocument; } catch (e) { return false; }
-    if (!d || !d.head || d.URL === 'about:blank') return false;
-    if (d.getElementById('hp-shell-fix')) return true;
+    if (!d || !d.body) return false;
+    if (d.getElementById('hp-em-link')) return true;
+    var bar = d.getElementById('topbar');
+    if (!bar) return false;
 
-    var skin = d.createElement('link');
-    skin.rel = 'stylesheet';
-    skin.href = new URL('reader-skin.css', skinBase).href;
-    skin.addEventListener('load', reveal);
-    skin.addEventListener('error', reveal);
-    d.head.appendChild(skin);
+    var a = d.createElement('a');
+    a.id = 'hp-em-link';
+    a.href = '#';
+    a.textContent = 'Editorial Matters';
+    a.style.cssText = 'margin-left:auto;margin-right:1.2rem;font:inherit;' +
+                      'font-size:.86em;color:inherit;text-decoration:none;cursor:pointer';
+    a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); open.click(); });
 
-    var st = d.createElement('style');
-    st.id = 'hp-shell-fix';
-    st.textContent =
-      'body,.main,.main-wrapper,.hpmeta{box-sizing:border-box}' +
-      'body{margin:0}' +
-      '.main,.main-wrapper,.hpmeta{width:100%}';
-    d.head.appendChild(st);
-
-    /* the behaviour needs the whole document, so it waits for the parse
-       to finish, and for no longer than that */
-    function run() {
-      if (d.getElementById('hp-shell-behaviour')) return;
-      var sc = d.createElement('script');
-      sc.id = 'hp-shell-behaviour';
-      sc.src = new URL('reader-skin.js', skinBase).href;
-      (d.body || d.documentElement).appendChild(sc);
-    }
-    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', run);
-    else run();
+    var icons = d.querySelector('.container-settings-icon');
+    if (icons && icons.parentNode) icons.parentNode.insertBefore(a, icons);
+    else bar.appendChild(a);
     return true;
   }
 
-  if (!dress()) {
+  if (!addEditorialLink()) {
     var tries = 0;
     var poll = setInterval(function () {
-      if (dress() || ++tries > 1200) clearInterval(poll);
+      if (addEditorialLink() || ++tries > 1200) clearInterval(poll);
     }, 10);
   }
-  frame.addEventListener('load', dress);
+  frame.addEventListener('load', addEditorialLink);
 
   // a deep link such as /hp/reader/?about=apparatus opens straight at a section
   var m = location.search.match(/[?&]about=([\w-]+)/);
